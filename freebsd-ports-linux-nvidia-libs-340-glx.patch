@@ -1,0 +1,39 @@
+diff --git a/x11/linux-nvidia-libs-340/Makefile b/x11/linux-nvidia-libs-340/Makefile
+index bfc91a15c..a5118fa12 100644
+--- a/x11/linux-nvidia-libs-340/Makefile
++++ b/x11/linux-nvidia-libs-340/Makefile
+@@ -1,6 +1,6 @@
+ DISTVERSION=	340.108
+ # Explicitly set PORTREVISION as it can be overridden by the master port
+-PORTREVISION=	0
++PORTREVISION=	1
+ 
+ MASTERDIR=	${.CURDIR}/../linux-nvidia-libs
+ PKGNAMESUFFIX=	-340
+diff --git a/x11/linux-nvidia-libs/Makefile b/x11/linux-nvidia-libs/Makefile
+index f3da9a1b6..9d3344e2b 100644
+--- a/x11/linux-nvidia-libs/Makefile
++++ b/x11/linux-nvidia-libs/Makefile
+@@ -143,10 +143,22 @@ LINUX32_LINKS+=	libGLESv1_CM_nvidia.so.${PORTVERSION} libGLESv1_CM_nvidia.so.1 \
+ 		libnvidia-ptxjitcompiler.so.${PORTVERSION} libnvidia-ptxjitcompiler.so.1 \
+ 		libnvidia-ptxjitcompiler.so.${PORTVERSION} libnvidia-ptxjitcompiler.so
+ .else
++.if ${NVVERSION} == 340.108
++# 340.108 predates GLVND; expose its legacy libGL through the GLX vendor names.
++LINUX_LINKS+=	libGL.so.${PORTVERSION} libGLX_nvidia.so.${PORTVERSION} \
++		libGL.so.${PORTVERSION} libGLX_nvidia.so.0 \
++		libGL.so.${PORTVERSION} libGLX_indirect.so.0
++LINUX32_LINKS+=	libGL.so.${PORTVERSION} libGLX_nvidia.so.${PORTVERSION} \
++		libGL.so.${PORTVERSION} libGLX_nvidia.so.0 \
++		libGL.so.${PORTVERSION} libGLX_indirect.so.0
++PLIST_RE+=	'\,${LINUXBASE}.*libGLESv(1_CM|2)_nvidia\.so,d' \
++		'\,${LINUXBASE}.*libnvidia-ptxjitcompiler\.so,d'
++.else
+ PLIST_RE+=	'\,${LINUXBASE}.*libGLESv(1_CM|2)_nvidia\.so,d' \
+ 		'\,${LINUXBASE}.*libGLX_(nvidia|indirect)\.so,d' \
+ 		'\,${LINUXBASE}.*libnvidia-ptxjitcompiler\.so,d'
+ .endif
++.endif
+ .if ${NVVERSION} >= 535.05403 # 535.54.03
+ PLIST_RE+=	'\,${LINUXBASE}.*libnvidia-compiler\.so,d'
+ .else
